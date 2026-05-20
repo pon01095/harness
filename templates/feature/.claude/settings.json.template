@@ -1,4 +1,3 @@
 {
-  "_comment": "Documentation only. Claude Code permission patterns did not enforce per-feature isolation in our Phase 0 probes (see docs/superpowers/probes/2026-05-20-probe-results.md). Isolation in this harness is enforced by information-flow control and post-hoc verification in the dispatch-subagent skill, not by this file.",
   "permissions": {}
 }
