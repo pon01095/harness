@@ -17,7 +17,13 @@ The skills live in `~/.claude/skills/` separately; they reference this repo by a
 4. In existing workspaces, run `/upgrade-harness` to pull the change.
 
 ## Template Changelog
+- **0.2.1** (2026-05-20) — Risk Register section appended to ORCHESTRATOR.md template
+- **0.2.0** (2026-05-20) — commit-after-dispatch hard rule added to orchestrator CLAUDE.md
 - **0.1.0** (2026-05-20) — initial release
+
+## Commit attribution policy
+
+Claude Code's environment classifier in this workspace blocks `Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>` trailers as impersonation / non-existent-model attribution. Commits in this repo and in workspaces it bootstraps therefore omit the trailer entirely. The skill bodies and any subagent-generated commit messages should not include Co-Authored-By lines unless the user has explicitly authorized a different attribution string for their environment.
 
 ## Installing the skills
 

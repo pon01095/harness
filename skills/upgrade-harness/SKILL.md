@@ -33,12 +33,13 @@ For each file currently in `<template_source>/templates/` (root and feature tree
    - `{{TEMPLATE_VERSION}}` → the new version (this WILL change in `.harness/version.json`)
    - `{{TEMPLATE_SOURCE}}` → unchanged from the workspace's existing value
 
-3. **Classify each file into one of three states:**
+3. **Classify each file into one of four states:**
    - **safe-update** — workspace file is identical to the previous-version template's expected content, and the new-version template differs. The file can be overwritten without losing user work.
    - **no-op** — workspace file already matches the new-version expected content. Skip.
-   - **conflict** — workspace file differs from the previous-version expected content (user has modified it locally) AND the new-version template also differs. Needs explicit user decision.
+   - **additive-merge** — workspace file has user edits AND the new template adds new content, but the new content has **no line-level overlap** with the user's edits. Typical case: a new section appended at the end of a file the user has modified higher up. Apply the additive change automatically; surface the reasoning to the user in the report ("classified as additive-merge: <new lines> appended to <region>, no overlap with user edits at <region>"). User local content is preserved verbatim.
+   - **conflict** — workspace file differs from the previous-version expected content AND the new-version template's changes touch overlapping lines/regions. Needs explicit user decision.
 
-   For the previous-version baseline, use the simplification: if the current workspace file differs from the new template, AND the workspace file is also not what the new template substitution would produce, treat it as a conflict (i.e., be conservative — when in doubt, ask).
+   For the previous-version baseline, use the simplification: if the current workspace file differs from the new template, AND the workspace file is also not what the new template substitution would produce, *check whether the diff is purely additive with no overlap*; if yes, classify as additive-merge; otherwise, classify as conflict (i.e., be conservative — when in doubt, ask).
 
 ## Step 3 — Present plan to user
 
@@ -49,14 +50,14 @@ Upgrade from <current-version> -> <new-version>
 
 Safe updates (<count>):
   - <path>
-  - <path>
+
+Additive merges (<count>) — auto-applied with reasoning shown:
+  - <path>: <one-line summary of what's added and where>
 
 No-op (<count>):
   - <path>
-  ...
 
-Conflicts (<count>):
-  - <path>
+Conflicts (<count>) — need your decision:
   - <path>
 
 Proceed? (yes / no / show-diffs)

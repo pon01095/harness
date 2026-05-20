@@ -117,9 +117,7 @@ If anything else remains after applying the allowlist, that is an **isolation br
 
 ### 5b. Tool-call and output log scan
 
-Concatenate:
-- the subagent's returned summary text
-- the Input section of this dispatch log
+Scan the **subagent's returned summary text only** — NOT the Input section of the dispatch log (the orchestrator wrote that, and Step 2 sanitization already cleared it; re-scanning produces noise that drowns real signals).
 
 Scan for these patterns:
 - The literal substring `../`
@@ -130,17 +128,22 @@ Scan for these patterns:
 
 Any match is **flagged as suspect**. Capture the match string and surrounding ~80 characters of context.
 
-Note: matches in the dispatch log's Input section are unexpected (Step 2 sanitization should have caught them) — if they appear, it indicates the sanitizer missed something; flag and surface.
 
 ### 5c. STATUS.md update check
 
-Read `<feature>/STATUS.md` frontmatter. The `status` field MUST be one of:
+Read `<feature>/STATUS.md` frontmatter. Two checks:
+
+**5c-i. `status` field** — MUST be one of:
 - `completed`
 - `blocked`
 - `needs-input`
 - `failed`
 
 If the field is missing, empty, or contains anything else, the dispatch is marked **FAILED**.
+
+**5c-ii. `last_dispatch` field** — MUST be the current dispatch's ISO timestamp (matching the dispatch log filename). Subagents have a recurring habit of leaving this field stale (carrying over a value from a prior dispatch) or unchanged. If `last_dispatch` is missing, empty, `null`, or matches a prior dispatch's timestamp, **the skill writes it itself** by editing the frontmatter directly with the correct value. Note this in the Output section of the log as `last_dispatch_repaired: true` so the recurrence is visible.
+
+Rationale: Phase 5.2 verification showed subagents skipping `last_dispatch` two dispatches in a row despite the prompt asking for it; making the skill the source of truth is more reliable than asking again.
 
 ## Step 6 — Close the dispatch log
 

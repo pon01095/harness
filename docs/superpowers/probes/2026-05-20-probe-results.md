@@ -199,6 +199,26 @@ All five v3 isolation layers (L1 information non-disclosure, L2 cwd convention, 
 4. **`/add-feature` post-copy assertion is now in skill body** (commit `b43a304`) — leave a follow-up note to add a regression test or a probe that confirms `.claude/` lands intact when the skill runs in a fresh workspace.
 5. **Co-Authored-By trailer policy** — Claude Code's classifier blocked the "Co-Authored-By: Claude Opus 4.7 (1M context)" trailer as impersonation/non-existent-model attribution. Future commits in workspaces with strict classifiers should either omit the trailer or use an authorized attribution string. (Not a harness bug; environmental behavior to document.)
 
+## Regression probes (re-run when relevant)
+
+These manual probes exist because there is no automated CI for these skills. Run them when changing the affected skill body or template.
+
+### R1. `/add-feature` copies `.claude/` subdirectory
+**Trigger:** any change to `skills/add-feature/SKILL.md` Step 2.1 (the copy step).
+**Procedure:**
+1. In a fresh bootstrapped workspace, run `/add-feature regression-test` with any dialog answers.
+2. Verify `regression-test/.claude/settings.json` and `regression-test/.claude/README.md` both exist.
+3. Verify `Get-Content regression-test/.claude/settings.json` is `{"permissions": {}}` (placeholder, not corrupted).
+**History:** Originally failed silently in Phase 4.2 (dot-prefixed directory treated as dotfile-to-skip). Fixed in commit `b43a304` by enumerating the source tree explicitly in the skill body and adding a post-copy assertion.
+
+### R2. `/dispatch-subagent` post-hoc verification 5a/5b/5c
+**Trigger:** any change to `skills/dispatch-subagent/SKILL.md` Step 5.
+**Procedure:** re-run the four scenarios from Phase 3.2 and 3.3-a/b/c against `test-harness/` (or any bootstrapped workspace). Expected outcomes documented in this file's Phase 3 section.
+
+### R3. `/upgrade-harness` additive-merge classification
+**Trigger:** any change to `skills/upgrade-harness/SKILL.md` Step 2.3 (classification logic).
+**Procedure:** re-run Phase 5.2 v0.2.0 → v0.2.1 case: hand-edit ORCHESTRATOR.md Goal in a workspace, bump template to add a new appended section, verify skill classifies as additive-merge (not conflict).
+
 ## Overall verdict
 
 **v3 isolation strategy fully verified.** All five layers (L1 information non-disclosure, L2 cwd convention, L3 prompt rules, L4 standard dispatch header, L5 post-hoc verification) behaved as designed in both normal and adversarial conditions. Two design defects surfaced and were fixed in-flight (`0f1033d` for dispatch-subagent's ORCHESTRATOR.md allowlist + nested-Agent ban, `b43a304` for add-feature's `.claude/` copy gap). Remaining items are cosmetic backlog, not blockers.

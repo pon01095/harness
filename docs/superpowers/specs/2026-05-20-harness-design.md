@@ -237,11 +237,13 @@ These residual risks are accepted; the design depends on the orchestrator and Cl
 
 ```
 1. .harness/version.json (현재) vs DWGX/templates/version.json (최신) 비교
-2. 변경 파일 목록을 사용자에게 보여줌
-3. 사용자가 적용할 변경 선택
-4. 충돌하는 사용자 수정은 3-way merge로 보존
+2. 각 파일을 4-way로 분류: safe-update / additive-merge / no-op / conflict
+3. 변경 파일 목록을 사용자에게 보여줌 (additive-merge는 추론 근거 함께 표시)
+4. safe-update + additive-merge는 자동 적용, conflict만 사용자 결정
 5. .harness/version.json 갱신, git commit
 ```
+
+**Additive-merge 분류 기준** (Phase 5.2에서 정식 인정됨): workspace 파일에 사용자 수정이 있고 새 template에 새 내용이 있되, 두 변경이 line-level overlap이 없을 때 — 가장 흔한 케이스는 파일 끝에 새 섹션이 추가되는 경우. 자동 적용하되 사용자에게 추론 근거를 transparent하게 보고 ("새 section X가 line N 이후 추가됨, 사용자 수정 영역 Y와 겹침 없음"). 사용자가 의도하지 않은 덮어쓰기는 발생할 수 없으나, 행동을 자동화함으로써 friction 감소.
 
 ---
 
