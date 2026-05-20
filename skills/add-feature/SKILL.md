@@ -29,13 +29,23 @@ Echo the answers back and ask for confirmation before proceeding.
 
 In order:
 
-1. **Copy `templates/feature/` into `<cwd>/<feature>/`.** Recursively copy from `<TEMPLATE_SOURCE>/templates/feature/`. Apply substitution to every `.template` file:
+1. **Copy `templates/feature/` into `<cwd>/<feature>/`.** Recursively copy from `<TEMPLATE_SOURCE>/templates/feature/`, **including hidden subdirectories such as `.claude/`** (do not skip dot-prefixed folders). The full source tree to mirror is:
+   ```
+   templates/feature/
+     CLAUDE.md.template
+     SPEC.md.template
+     STATUS.md.template
+     .claude/
+       README.md
+       settings.json.template
+   ```
+   Apply substitution to every `.template` file:
    - `{{FEATURE}}` → the new feature name
    - `{{DATE}}` → current ISO date
    - `{{TEMPLATE_VERSION}}` → from `<TEMPLATE_SOURCE>/templates/version.json`
    - `{{TEMPLATE_SOURCE}}` → DWGX absolute path
 
-   Strip `.template` suffixes after substitution.
+   Strip `.template` suffixes after substitution. **Verify the destination contains both `<feature>/CLAUDE.md` AND `<feature>/.claude/settings.json` AND `<feature>/.claude/README.md` before proceeding.**
 
 2. **Append a row to `ORCHESTRATOR.md` Feature Matrix.** New row: `| <feature> | <responsibility> | pending | - |`.
 
