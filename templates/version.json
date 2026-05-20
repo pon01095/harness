@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "released": "2026-05-20",
-  "notes": "Add commit-after-dispatch hard rule to orchestrator CLAUDE.md"
+  "notes": "Add Risk Register section to ORCHESTRATOR.md template"
 }
