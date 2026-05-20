@@ -1,0 +1,28 @@
+# Project: {{PROJECT_NAME}}
+
+**Bootstrapped:** {{DATE}}
+**Template version:** {{TEMPLATE_VERSION}}
+
+## Goal
+<one sentence about what this builds>
+
+## Feature Matrix
+| Feature | Responsibility | Status | Last Dispatch |
+|---------|----------------|--------|---------------|
+
+## Dependency Graph
+<written by init-harness from the planning dialog>
+
+## Open Decisions
+- [ ] <items the orchestrator flagged during init>
+
+## Decisions / Rejected Paths
+- {{DATE}}: <decision> — <reason>
+
+## Token Budget
+| Feature | Cumulative Tokens | Last Dispatch |
+|---------|-------------------|---------------|
+| **Total** | **0** | |
+
+## Dispatch History (most recent 5)
+<auto-updated by dispatch-subagent>
