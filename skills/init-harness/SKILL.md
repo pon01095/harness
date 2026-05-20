@@ -10,7 +10,7 @@ Bootstrap the current empty folder into a harnessed multi-feature workspace.
 ## Preconditions
 
 - `cwd` is empty, or contains only a `.git/` folder. If anything else is present, abort and list what's there — do NOT overwrite.
-- Template source is reachable. The skill itself lives at `<DWGX>/skills/init-harness/SKILL.md`, so resolve `<TEMPLATE_SOURCE>` as the absolute path of `<this-skill-folder>/../..` (i.e. the DWGX repo root). Verify that `<TEMPLATE_SOURCE>/templates/version.json` exists; if not, abort with the expected path.
+- Template source is reachable. **`<TEMPLATE_SOURCE>` is the absolute path** `C:/Users/B/Desktop/code/DWGX` (this skill is hard-coded to that location because once installed at `~/.claude/skills/init-harness/`, relative resolution back to DWGX is impossible). Verify that `<TEMPLATE_SOURCE>/templates/version.json` exists; if not, abort with the message: "Template source not found at `C:/Users/B/Desktop/code/DWGX/templates/`. If DWGX has moved, edit this SKILL.md and re-install."
 
 ## Step 1 — Dialog
 
