@@ -1314,6 +1314,8 @@ No `{{ABS}}` substitution needed. Remove that token from init-harness substituti
 
 **Task 1.4 (init-harness substitution tokens):** Remove `{{ABS}}` from the documented token list since it is no longer used.
 
+**Substitution token table (post-v3):** `{{PROJECT_NAME}}`, `{{FEATURE}}`, `{{DATE}}`, `{{TEMPLATE_VERSION}}`, `{{TEMPLATE_SOURCE}}`. The init-harness skill must resolve `{{TEMPLATE_SOURCE}}` from its own location (typically `C:/Users/B/Desktop/code/DWGX`, but loosely coupled — read it dynamically).
+
 **Task 3.1 (dispatch-subagent SKILL.md):** Rewrite Steps 1, 2, 5 against spec §4 v3:
 - Step 1 (Gather context): contracts excerpt must strip source attribution (don't label "from feature X").
 - Step 2 (Prepare dispatch):
