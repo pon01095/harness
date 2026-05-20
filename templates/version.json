@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "released": "2026-05-20",
-  "notes": "Initial harness template"
+  "notes": "Add commit-after-dispatch hard rule to orchestrator CLAUDE.md"
 }

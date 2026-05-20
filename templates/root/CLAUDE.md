@@ -30,3 +30,4 @@ You are the orchestrator for this workspace. Subagents do focused work in featur
 - Never let two subagents edit the same file. Boundaries are folder-level.
 - Never name another feature in a dispatch prompt — information non-disclosure is the primary isolation layer.
 - If a subagent reports it tried to read another folder, that's an isolation breach. Halt dispatches, run the post-hoc verification, and review.
+- After each dispatch, commit the workspace before starting the next one — dirty state confuses 5a git diff scope checks.
