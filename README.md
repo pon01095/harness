@@ -1,7 +1,8 @@
 # DWGX — Orchestrator-Subagent Harness Templates
 
 Template source for the harness skills installed at `~/.claude/skills/`:
-- `/init-harness` — bootstrap an empty folder into a harnessed workspace
+- `/brainstorm-harness` — deeply explore the problem before bootstrapping; writes PRODUCT.md
+- `/init-harness` — bootstrap an empty folder into a harnessed workspace (consumes PRODUCT.md if present)
 - `/add-feature` — add a new feature folder to an existing workspace
 - `/dispatch-subagent` — dispatch isolated subagent work with logging and post-hoc verification
 - `/upgrade-harness` — migrate a workspace forward when these templates evolve
