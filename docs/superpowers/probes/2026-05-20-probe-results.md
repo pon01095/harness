@@ -97,6 +97,26 @@ Each row corresponds to one of the spec §7 open questions. Filled in as probes 
 - Subagents also inherit the parent's permission environment — they do NOT pick up a feature folder's `.claude/settings.json` based on a notional working directory.
 - Combined with Probe 0.2 results, **system-level isolation between parent and subagent is not available** through Agent tool or per-folder settings.json.
 
+## Phase 2.2 — /init-harness integration verification (2026-05-20)
+
+**Workspace:** `C:\Users\B\Desktop\code\test-harness\`
+**Fixture:** project `demo-todo`, goal "A minimal TODO app to exercise the harness", features `ui` / `api` / `store` with consume chain `ui → api → store`.
+
+**First attempt:** FAILED — error "Template source isn't where the skill predicted." Root cause: `init-harness/SKILL.md` resolved `<TEMPLATE_SOURCE>` via `<this-skill-folder>/../..` which is broken once installed at `~/.claude/skills/`. Fixed by hard-coding the absolute path `C:/Users/B/Desktop/code/DWGX` (commit `8b298c3`).
+
+**Second attempt:** PASS.
+
+Verification results:
+- File tree: all 27 expected files created (root + 3 feature folders + .harness/ + contracts/{ui,api,store}.md stubs).
+- Token substitution: `grep -rn '{{' --include='*.md' --include='*.json'` → 0 matches.
+- Git: one commit `init harness for demo-todo`.
+- ORCHESTRATOR.md: project name, date, template version, all 3 feature matrix rows, dependency graph fenced, token budget seeded, decision placeholders HTML-commented (clean render).
+- `.harness/version.json`: `template_source` correctly stored as absolute path `C:/Users/B/Desktop/code/DWGX`.
+- `_ownership.md`: publish/consume matrix inferred correctly (`ui → api → store`).
+- `ui/CLAUDE.md`: v3 rules verbatim; Rule 1 includes `(ui/)` for unambiguity; Rule 2 strict; Rule 4 leak-treatment phrasing.
+- `ui/STATUS.md`: frontmatter `status: pending`, `last_dispatch: null` explicit.
+- contracts/<feature>.md stubs: present with HTML-commented TBD marker.
+
 ## Lock-In (consumed by templates and skills) — v3 strategy
 
 System-permission-based isolation was disproven. The harness shifts to **information-flow isolation + post-hoc verification**.
