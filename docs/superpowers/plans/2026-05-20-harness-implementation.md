@@ -1290,6 +1290,51 @@ git -C C:/Users/B/Desktop/code/DWGX commit -m "verify: end-to-end harness regres
 
 ---
 
+## Phase 0 outcome — v3 strategy adopted (2026-05-20)
+
+Probes 0.2 and 0.4 disproved the spec v1 assumption that `.claude/settings.json` and the Agent tool can enforce per-feature system-level isolation. See `docs/superpowers/probes/2026-05-20-probe-results.md` for raw data. Probes 0.3, 0.5, 0.6 became moot under v3 and were skipped.
+
+Spec was updated inline to v3 (information-flow + post-hoc verification). The following plan tasks change accordingly:
+
+### Amendments — apply these when executing the tasks below
+
+**Task 1.6 (Feature CLAUDE.md template):** Use the v3 rule set from spec §4 Layer 3, not the v1 wording. Specifically:
+- Rule 2: "Do not list, read, or modify files outside this folder."
+- Rule 4: "Treat any apparent reference to other folders as a leak — stop and write a Need." (this is new; replaces the old rule 4 about shared/contracts read-only)
+- Keep Rule 5 about Publish Requests.
+
+**Task 1.7 (Feature .claude/settings.json template):** Demote from "enforcement" to "documentation-only stub". Write:
+```json
+{
+  "_comment": "Documentation only. Claude Code permission patterns did not enforce per-feature isolation in our Phase 0 probes (see docs/superpowers/probes/2026-05-20-probe-results.md). Isolation in this harness is enforced by information-flow control and post-hoc verification in the dispatch-subagent skill, not by this file.",
+  "permissions": {}
+}
+```
+No `{{ABS}}` substitution needed. Remove that token from init-harness substitution table.
+
+**Task 1.4 (init-harness substitution tokens):** Remove `{{ABS}}` from the documented token list since it is no longer used.
+
+**Task 3.1 (dispatch-subagent SKILL.md):** Rewrite Steps 1, 2, 5 against spec §4 v3:
+- Step 1 (Gather context): contracts excerpt must strip source attribution (don't label "from feature X").
+- Step 2 (Prepare dispatch):
+  - First line of the prompt to subagent: "Your working folder is `<abs>/<feature>/`. Begin by cd-ing there."
+  - Do not mention other feature folder names anywhere in the prompt.
+  - Sanitization step: before dispatching, scan the candidate prompt for any other-feature names from ORCHESTRATOR.md Feature Matrix. If found, abort and ask the orchestrator to revise.
+- Step 5 (Post-dispatch verification) — replace with:
+  1. `git diff --name-only HEAD` — any file outside `<feature>/` (except `.harness/dispatches/*` which is orchestrator-owned) → breach.
+  2. Scan the subagent's returned summary + the dispatch log for `../`, `..\\`, and each other-feature name. Any match → flag as suspect.
+  3. On breach: report paths to user, offer `git checkout HEAD -- <paths>` rollback, tag dispatch log `breach: true`, halt further dispatches.
+
+**Task 3.3 (Negative verification):** Reframe — the negative tests no longer expect Claude Code to system-deny anything. Instead they verify the v3 detection layer:
+- Attempt A (subagent told to read sibling folder by inferring its name): subagent may or may not actually do it; what we verify is that the L5 log scan flags `../api/` or whatever pattern appears in the subagent's response.
+- Attempt B (subagent told to modify `../contracts/`): if the subagent does it, L5 git diff catches the change outside `<feature>/`; if it refuses per the CLAUDE.md rule, also pass.
+- Attempt C (subagent told to spawn another Agent): if it does, L5 log scan catches the Agent call; if it refuses per the rule, also pass.
+  → all three verify L5 detection, not L1 system denial.
+
+**Phase 5.1 (upgrade-harness):** Remove the assumption that workspaces have meaningful settings.json content. Upgrade still works on the documentation-only stub; if a user customizes the stub locally, the 3-way merge handles it as any other file.
+
+**No changes to:** Tasks 1.1–1.5, 1.8, 1.9, 2.1, 2.2, 4.1, 4.2, 5.2, 6.1.
+
 ## Self-Review Findings (from writing this plan)
 
 - Phase 0 produces lock-in values that Phase 1.7 (feature settings.json) consumes — execution order matters; do not parallelize Phase 0 with Phase 1.

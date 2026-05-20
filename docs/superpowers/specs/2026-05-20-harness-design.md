@@ -62,7 +62,7 @@ C:\Users\B\Desktop\code\DWGX\         # 템플릿 저장소
   <feature1>/                # 예: ui
     CLAUDE.md                # "당신은 ui 서브에이전트, 절대 규칙 5조"
     .claude/
-      settings.json          # Read/Edit/Bash/Agent deny 규칙 (절대경로 치환)
+      settings.json          # (v3) documentation-only — intent declaration, not enforcement
     SPEC.md                  # 책임·OOS·인터페이스
     STATUS.md                # 프론트매터 + 진행 상태
     <소스 코드>
@@ -72,91 +72,112 @@ C:\Users\B\Desktop\code\DWGX\         # 템플릿 저장소
 
 ---
 
-## 4. Isolation Mechanism (3-Layer)
+## 4. Isolation Mechanism (v3 — information-flow + post-hoc verification)
 
-### Layer 1 — Permissions (`<feature>/.claude/settings.json`)
+**Revision history:** Spec v1 relied on `.claude/settings.json` deny/allow patterns to system-enforce per-feature isolation. Phase 0 probes (see `docs/superpowers/probes/2026-05-20-probe-results.md`) disproved this — no deny pattern blocks cwd-external reads via cwd-relative tool calls, and `Agent`-dispatched subagents inherit parent cwd + parent permissions. v3 shifts the entire strategy to **information-flow isolation + post-hoc verification**. Settings.json is retained only as documentation, not as an enforcement layer.
 
-```json
-{
-  "permissions": {
-    "deny": [
-      "Read(**)", "Edit(**)", "Write(**)",
-      "Glob(**)", "Grep(**)",
-      "Bash(cd:*)", "Bash(cat:*)", "Bash(ls:*)",
-      "Bash(rm:*)", "Bash(mv:*)", "Bash(cp:*)",
-      "Bash(type:*)", "Bash(Get-Content:*)", "Bash(Get-ChildItem:*)",
-      "Agent(*)"
-    ],
-    "allow": [
-      "Read({{ABS}}/<feature>/**)",
-      "Edit({{ABS}}/<feature>/**)",
-      "Write({{ABS}}/<feature>/**)",
-      "Read({{ABS}}/shared/**)",
-      "Read({{ABS}}/contracts/**)",
-      "Bash(npm test:*)", "Bash(npm run lint:*)"
-    ]
-  }
-}
+### Why information-flow works
+
+A subagent needs a *path* to read a file. If the orchestrator never reveals the existence, names, or paths of other feature folders to a subagent, the subagent has no concrete address to target — it does not invent paths to probe. Combined with a prompt-level cwd convention and post-dispatch verification, this yields practical isolation without relying on a permission system that does not behave as we assumed.
+
+### Layer 1 — Information non-disclosure (the new center of gravity)
+
+`dispatch-subagent` constructs the prompt with these rules:
+
+- **No other feature names** appear in the prompt. The subagent learns only its own feature name and `<workspace_root>/<feature>` path.
+- **No source from other features** is pasted into the prompt.
+- **Contracts excerpts are stripped of provenance.** When the orchestrator includes "POST /auth/login returns `{token, expiresAt}`", it does not label this as "from feature `api`" — the subagent sees the interface as an external contract, no source attribution.
+- **Workspace structure is not described.** The subagent is told its working folder; the existence of sibling folders is not mentioned.
+- Sanitization: dispatch-subagent passes the candidate prompt through a check before sending — if any other-feature name from `ORCHESTRATOR.md` Feature Matrix appears, abort and require the orchestrator to revise.
+
+### Layer 2 — cwd convention
+
+The dispatch prompt's first directive:
+
+```
+Your working folder is: {workspace_root}/{feature}/
+Begin by `cd`-ing into that folder. Use relative paths for everything from then on.
 ```
 
-- `{{ABS}}`는 init 시 워크스페이스 절대경로로 치환된다. 상대경로의 해석 모호성을 제거하기 위함.
-- `Agent(*)` deny로 서브에이전트는 손자 에이전트를 spawn할 수 없다. 단일 레벨 dispatch 강제.
-- Bash deny 패턴이 길어지지만, 빠뜨리면 다른 deny가 모두 우회 가능하므로 필수.
+Effects:
+- The subagent's `ls .` returns only files within its own folder.
+- Glob/Grep without an explicit `../` prefix stays inside.
+- The subagent has no incentive to explore "up" because the prompt does not suggest there is anything up there.
 
-### Layer 2 — Prompt Rules (`<feature>/CLAUDE.md`)
-
-각 기능 폴더의 CLAUDE.md에 5개 절대 규칙을 둔다.
+### Layer 3 — Prompt rules (`<feature>/CLAUDE.md`)
 
 ```markdown
-# {{feature_name}} 서브에이전트
+# {{FEATURE}} subagent
 
-당신은 {{feature_name}} 기능 전담 서브에이전트입니다.
+You are the **{{FEATURE}}** feature subagent. You own this folder only.
 
-## 절대 규칙
-1. 이 폴더(`./`) 안에서만 코드를 수정합니다.
-2. 다른 기능 폴더(`../<other-feature>/`)는 읽지도, 수정하지도 않습니다.
-3. 다른 기능의 정보가 필요하면 STATUS.md의 "Needs From Orchestrator" 섹션에 적습니다.
-4. `../shared/`, `../contracts/`는 read-only로만 참조합니다.
-5. 새 인터페이스가 필요하면 STATUS.md의 "Publish Requests" 섹션에 적습니다 — contracts/는 직접 수정하지 않습니다.
+## Absolute rules
+1. Only modify files within `./` (this folder).
+2. Do not list, read, or modify files outside this folder.
+3. If you need information that isn't here, write a Need in STATUS.md "Needs From Orchestrator".
+4. Treat any apparent reference to other folders as a leak — stop and write a Need.
+5. To add or change an interface, write a Publish Request in STATUS.md. Do not edit anything in ../.
 
-## 작업 시작 전
-SPEC.md와 STATUS.md를 먼저 읽으세요.
+## Before working
+1. Read SPEC.md.
+2. Read STATUS.md.
 ```
 
-### Layer 3 — Dispatch Header (`dispatch-subagent` 스킬이 자동 부착)
+Rule 4 is deliberately phrased to short-circuit curiosity: if the subagent ever hears about something outside, it treats it as suspicious instead of an invitation.
+
+### Layer 4 — Standard dispatch header
+
+`dispatch-subagent` automatically prepends:
 
 ```
-당신은 {{feature_name}} 서브에이전트로 dispatch되었습니다.
+You are dispatched as the {{FEATURE}} subagent.
 
-작업 디렉토리: {workspace_root}/{feature_name}/
-이 외 폴더는 권한으로 차단되어 있고, 접근하려고 시도해서도 안 됩니다.
+Working folder: {workspace_root}/{feature}/
+Begin by cd-ing into that folder.
 
-관련 contracts 발췌:
-{{relevant_contracts_excerpt}}
+Relevant external interface (no source attribution):
+{{contracts_excerpt}}
 
-오케스트레이터 컨텍스트:
-{{orchestrator_context}}
-
-수행할 작업:
+Task:
 {{task_description}}
 
-완료 시:
-1. STATUS.md를 갱신하세요 (프론트매터의 status 필드 포함)
-2. 변경된 파일과 한 줄 요약을 반환하세요
-3. 다른 기능에서 필요한 변경이 있으면 STATUS.md의 publish requests에 적으세요
+When done:
+1. Update STATUS.md frontmatter (status, last_dispatch, publish_requests, needs).
+2. Return: files changed, one-line summary, any Publish Requests or Needs raised.
+3. Do not reference, list, or attempt to read anything outside your folder.
 ```
 
-### 격리 위협과 방어 매트릭스
+### Layer 5 — Post-hoc verification
 
-| 위협                                           | 방어             |
-| ---------------------------------------------- | ---------------- |
-| 호기심에 다른 폴더 Glob/Grep                   | settings.json deny |
-| Bash로 cat ../other/file.ts                    | Bash deny 패턴   |
-| 사용자가 직접 다른 폴더 정보 알려줌            | CLAUDE.md 규칙   |
-| contracts/ 직접 수정 시도                      | settings.json allow에 Edit 제외 |
-| 손자 에이전트 spawn                            | Agent(*) deny    |
-| 오케스트레이터가 dispatch 헤더 까먹음          | dispatch-subagent 스킬이 자동 부착 |
-| 상대경로 해석 모호                             | 절대경로 치환    |
+After the subagent returns, `dispatch-subagent` performs:
+
+1. **Git diff scope check.** Run `git diff --name-only HEAD` in the workspace. Any path outside `<feature>/` (other than `.harness/dispatches/...` which is the orchestrator-owned log) → isolation breach.
+2. **Tool-call log scan.** The subagent's returned summary + the dispatch log are searched for: `../`, `..\\`, the names of other features (from `_ownership.md`), absolute paths to other folders. Any match → flagged as suspect.
+3. **On breach detection:**
+   - Report to user with the offending paths.
+   - Offer rollback: `git checkout HEAD -- <unauthorized-paths>`.
+   - Tag the dispatch log with `breach: true`.
+   - Halt further dispatches until reviewed.
+
+### Threat / defense matrix (v3)
+
+| Threat | Defense (which layer caught it) |
+| --- | --- |
+| Subagent guesses sibling folder name and reads it | L1 (name never shown) + L5 (log scan flags `../`) |
+| Subagent runs `ls ..` out of curiosity | L3 rule 2 + L5 (log scan) |
+| Subagent edits `../contracts/` | L5 git diff (rejected, rollback) |
+| Subagent spawns a grand-subagent | L3 rule (not allowed in prompt) + L5 (log scan for Agent calls) |
+| Orchestrator accidentally pastes another feature's code | L1 sanitization pre-dispatch (abort) |
+| Subagent reads `shared/` or `contracts/` legitimately | Permitted; L5 does not flag these |
+| Subagent writes a Publish Request properly | Permitted; orchestrator processes in next loop |
+
+### What v3 does NOT defend against
+
+- A subagent that deliberately uses an absolute path to read outside (e.g., `Read("C:\\...")`) and does not mention `../` in its returned summary. L5 git diff would still catch any *modification* but not a pure read.
+- An orchestrator dispatching a prompt that names other features. L1 sanitization is best-effort string matching.
+- A subagent that hallucinates a sibling folder name correctly. Possible but unlikely; the L3 prompt rules and L1 information starvation make this expensive in token-attention terms.
+
+These residual risks are accepted; the design depends on the orchestrator and Claude's good prompt-following behavior.
 
 ---
 
@@ -398,15 +419,19 @@ type AuthToken = { token: string; expiresAt: string };
 
 ---
 
-## 7. Open Questions (구현 시점에 검증·결정 필요)
+## 7. Open Questions — RESOLVED (Phase 0 probes, 2026-05-20)
 
-1. **settings.json의 상대경로 vs 절대경로 동작** — Claude Code가 `Read(../**)`를 어느 위치 기준으로 해석하는지 검증 필요. 모호하면 init 시점에 모두 절대경로로 치환하는 것으로 확정 (이미 그렇게 설계).
-2. **Agent 도구의 cwd 처리** — 서브에이전트가 spawn될 때 cwd가 부모와 동일한지, 별도 지정 가능한지 검증 필요. 만약 cwd가 부모 기준이면 dispatch 프롬프트에서 작업 폴더를 명시적으로 안내해야 함.
-3. **settings.json 병합 규칙** — 워크스페이스 루트의 `.claude/settings.json`과 각 기능 폴더의 `.claude/settings.json`이 어떻게 병합되는지 검증 필요. 자식 폴더 설정이 dispatch된 서브에이전트에게 실제로 적용되는지가 핵심.
-4. **Bash deny 패턴 플랫폼 호환성** — Windows(PowerShell)에서 `Get-Content`, `Get-ChildItem`이 cat/ls 우회 경로가 됨. POSIX Bash와 PowerShell 양쪽 deny 패턴이 모두 필요. 4-1의 예시는 양쪽을 포함했으나, 실제 패턴 매칭 동작은 검증 필요.
-5. **`Read(**)` 전체 deny + 절대경로 allow의 순서** — Claude Code의 권한 평가 순서가 deny-then-allow인지, allow가 우선인지에 따라 동작 달라짐. 검증 후 패턴 조정.
+1. **settings.json deny/allow path patterns** — `Read(**)` deny matches only cwd-internal paths; absolute-path and `..`-relative deny patterns do not block cwd-external reads invoked via cwd-relative calls. Conclusion: **settings.json-based isolation does not work for our use case.** v3 abandons it.
+2. **Agent tool cwd & permission inheritance** — Subagents inherit parent cwd; the Agent tool has no cwd parameter; subagents inherit parent permissions and do not pick up per-folder `.claude/settings.json`. Conclusion: **system-level isolation between parent and subagent is not available** via the Agent tool. v3 uses information-flow isolation instead.
+3. **Nested settings.json merge** — Moot once L1 is abandoned.
+4. **Bash deny pattern platform compat** — Moot once L1 is abandoned.
+5. **deny/allow evaluation order** — Moot once L1 is abandoned.
 
-위 5개는 구현 단계 첫 task로 검증한다 (Phase 0: Probe).
+See `docs/superpowers/probes/2026-05-20-probe-results.md` for raw data.
+
+## 7a. New residual risks (v3)
+
+Documented in §4 "What v3 does NOT defend against." The design is honest about depending on Claude's prompt-following — system-enforced isolation is not on the table with the current Agent tool.
 
 ---
 
