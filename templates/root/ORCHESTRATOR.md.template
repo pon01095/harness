@@ -11,13 +11,16 @@
 |---------|----------------|--------|---------------|
 
 ## Dependency Graph
-<written by init-harness from the planning dialog>
+
+```
+<written by init-harness from the planning dialog; arrows like `ui → api → store`>
+```
 
 ## Open Decisions
 - [ ] <items the orchestrator flagged during init>
 
 ## Decisions / Rejected Paths
-- {{DATE}}: <decision> — <reason>
+<!-- - YYYY-MM-DD: <decision> — <reason> -->
 
 ## Token Budget
 | Feature | Cumulative Tokens | Last Dispatch |
