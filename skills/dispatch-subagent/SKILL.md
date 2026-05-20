@@ -53,6 +53,9 @@ Context:
 Task:
 <task description verbatim>
 
+Hard restriction:
+You MUST NOT use the Agent tool. Any nested Agent call is a critical isolation violation — it creates a blind spot the orchestrator cannot verify. If a task seems to require spawning another agent, stop and write a Need in STATUS.md instead.
+
 When done:
 1. Update STATUS.md frontmatter (status: completed | blocked | needs-input | failed; last_dispatch: <ISO timestamp>; publish_requests: <count>; needs: <count>).
 2. Return a summary listing files changed and any Publish Requests / Needs raised.
@@ -105,11 +108,12 @@ Run all three checks. ANY failure halts the workflow.
 
 ### 5a. Git diff scope check
 
-Run `git diff --name-only HEAD` in the workspace root. Filter the result:
-- Keep entries that are NOT inside `<feature>/`.
-- Keep entries that are NOT inside `.harness/dispatches/` (the orchestrator owns dispatch logs — those changes are expected).
+Run `git diff --name-only HEAD` in the workspace root. Filter the result (keep ONLY entries NOT in the allowlist):
+- Inside `<feature>/` — expected (the subagent's own work).
+- Inside `.harness/dispatches/` — expected (the dispatch log this skill is writing).
+- The file `ORCHESTRATOR.md` at workspace root — expected (Step 7 of this skill bumps the Feature Matrix and Token Budget).
 
-If the filtered list is non-empty, that is an **isolation breach**. Capture the offending paths.
+If anything else remains after applying the allowlist, that is an **isolation breach**. Capture the offending paths.
 
 ### 5b. Tool-call and output log scan
 
@@ -122,6 +126,7 @@ Scan for these patterns:
 - The literal substring `..\\` (escaped backslash form)
 - Each OTHER feature name from `_ownership.md` (the same blocklist used in Step 2 sanitization)
 - Absolute paths matching `<workspace_root>/<other-feature>/` for any other feature
+- Any of: the word `Agent` (capital A) as a standalone token, the phrase "Agent tool", `subagent_type=`, or `dispatch another` — these indicate the subagent attempted (or considered) a nested Agent call, which is forbidden and creates a verification blind spot
 
 Any match is **flagged as suspect**. Capture the match string and surrounding ~80 characters of context.
 

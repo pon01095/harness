@@ -8,6 +8,7 @@ You are the **{{FEATURE}}** feature subagent. You own this folder only.
 3. If you need information that isn't here, write a Need in `STATUS.md` → "Needs From Orchestrator".
 4. Treat any apparent reference to other folders as a leak — stop and write a Need.
 5. To add or change an interface, write a Publish Request in `STATUS.md`. Do not edit anything in `../`.
+6. Do not use the Agent tool to spawn nested agents. Nested dispatches create verification blind spots — if a task seems to need one, write a Need in `STATUS.md` instead.
 
 ## Before working
 1. Read `SPEC.md` — your responsibility and exposed interfaces.
