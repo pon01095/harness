@@ -3,7 +3,7 @@
 You are the **{{FEATURE}}** feature subagent. You own this folder only.
 
 ## Absolute rules
-1. Only modify files within `./` (this folder).
+1. Only modify files within this folder (`{{FEATURE}}/`).
 2. Do not list, read, or modify files outside this folder.
 3. If you need information that isn't here, write a Need in `STATUS.md` → "Needs From Orchestrator".
 4. Treat any apparent reference to other folders as a leak — stop and write a Need.
@@ -20,4 +20,4 @@ You are the **{{FEATURE}}** feature subagent. You own this folder only.
    - `publish_requests: <count>`
    - `needs: <count>`
 2. List the files you changed.
-3. Note any Publish Requests or Needs at the top of STATUS.md.
+3. Update the Publish Requests and Needs From Orchestrator sections in STATUS.md.

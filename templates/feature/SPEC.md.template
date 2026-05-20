@@ -7,12 +7,13 @@
 - <what this feature does NOT do; list explicitly to prevent scope creep>
 
 ## Exposed Interfaces
-See `../contracts/{{FEATURE}}.md`. Summary:
+<!-- Bullet list for human reference; the orchestrator publishes the full version to contracts/{{FEATURE}}.md after each dispatch's publish requests are processed. The subagent does not read contracts/ directly. -->
 - <interface 1>
 - <interface 2>
 
 ## Consumed Interfaces
-<the orchestrator passes stripped contracts excerpts at dispatch time; this section is for human reference only>
+<!-- For human reference only; the orchestrator passes stripped excerpts at dispatch time. -->
+- <interface name> — <what we use>
 
 ## Invariants
 - <rules that must hold regardless of which task is being executed>
