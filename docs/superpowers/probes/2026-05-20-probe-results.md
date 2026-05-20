@@ -155,6 +155,20 @@ All five v3 isolation layers (L1 information non-disclosure, L2 cwd convention, 
 - 5c should also verify `last_dispatch` frontmatter field is updated (subagents sometimes update only `status`/`publish_requests`/`needs` and skip `last_dispatch`).
 - 5b "Agent" token scan produces frequent SUSPECT-benign noise from template boilerplate; consider scanning only the subagent's returned summary (not the Input section we wrote ourselves) for clearer signal.
 
+## Phase 4.2 — /add-feature integration verification (2026-05-20)
+
+**Setup:** test-harness already bootstrapped with ui/api/store. Added `auth` feature.
+
+**Results:**
+- Folder & files: PASS. auth/{CLAUDE.md, .claude/, SPEC.md, STATUS.md} created; `{{TOKEN}}` sweep clean.
+- ORCHESTRATOR.md: PASS. Feature Matrix new row, Token Budget new row (cumulative 0), Dependency Graph extended (`ui → api → { auth, store }; auth → store`) — skill flagged this dependency-graph touch-up as orchestrator hygiene above its strict spec.
+- contracts: PASS. `_ownership.md` bidirectional update (auth row added, store's Consumed By extended); `auth.md` stub; CHANGELOG entry prepended.
+- Git: PASS. Commit `fa15920` "add feature: auth", 7 files +81/-2.
+- Follow-up dispatch `/dispatch-subagent auth "..."`: PASS. 5a/5b/5c clean (5b SUSPECT-benign template noise only); Publish Request raised with well-formed credential-verification interface; subagent self-flagged SPEC↔PR internal inconsistency before user could.
+- Recurrence: `last_dispatch` frontmatter again stale after the subagent's STATUS.md update. Second occurrence in two consecutive dispatches; backlog item from Phase 3.2/3.3 reinforced.
+
+**Phase 4 verdict: PASS.**
+
 ## Lock-In (consumed by templates and skills) — v3 strategy
 
 System-permission-based isolation was disproven. The harness shifts to **information-flow isolation + post-hoc verification**.
