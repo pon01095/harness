@@ -168,7 +168,6 @@ After the subagent returns, `dispatch-subagent` performs:
 | Subagent edits `../contracts/` | L5 git diff (rejected, rollback) |
 | Subagent spawns a grand-subagent | L3 rule (not allowed in prompt) + L5 (log scan for Agent calls) |
 | Orchestrator accidentally pastes another feature's code | L1 sanitization pre-dispatch (abort) |
-| Subagent reads `shared/` or `contracts/` legitimately | Permitted; L5 does not flag these |
 | Subagent writes a Publish Request properly | Permitted; orchestrator processes in next loop |
 
 ### What v3 does NOT defend against
