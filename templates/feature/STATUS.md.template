@@ -11,13 +11,13 @@ needs: 0
 not yet started
 
 ## Recent Work
-<most recent at top; populated by subagent after each dispatch>
+<!-- most recent at top; populated by subagent after each dispatch -->
 
 ## Publish Requests
-<items the orchestrator must add to ../contracts/{{FEATURE}}.md>
+<!-- items the orchestrator must add to ../contracts/{{FEATURE}}.md -->
 
 ## Needs From Orchestrator
-<information the orchestrator must gather from other features and relay>
+<!-- information the orchestrator must gather from other features and relay -->
 
 ## Blockers
-<things preventing progress>
+<!-- things preventing progress -->

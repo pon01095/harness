@@ -4,7 +4,7 @@
 **Template version:** {{TEMPLATE_VERSION}}
 
 ## Goal
-<one sentence about what this builds>
+<!-- one sentence about what this builds -->
 
 ## Feature Matrix
 | Feature | Responsibility | Status | Last Dispatch |
@@ -17,7 +17,7 @@
 ```
 
 ## Open Decisions
-- [ ] <items the orchestrator flagged during init>
+<!-- - [ ] items the orchestrator flagged during init -->
 
 ## Decisions / Rejected Paths
 <!-- - YYYY-MM-DD: <decision> — <reason> -->
@@ -28,4 +28,4 @@
 | **Total** | **0** | |
 
 ## Dispatch History (most recent 5)
-<auto-updated by dispatch-subagent>
+<!-- auto-updated by dispatch-subagent -->

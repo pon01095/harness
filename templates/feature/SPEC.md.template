@@ -1,10 +1,10 @@
 # {{FEATURE}} Specification
 
 ## Responsibility
-<one paragraph; what this feature owns end-to-end>
+<!-- one paragraph; what this feature owns end-to-end -->
 
 ## Out of Scope
-- <what this feature does NOT do; list explicitly to prevent scope creep>
+<!-- - what this feature does NOT do; list explicitly to prevent scope creep -->
 
 ## Exposed Interfaces
 <!-- Bullet list for human reference; the orchestrator publishes the full version to contracts/{{FEATURE}}.md after each dispatch's publish requests are processed. The subagent does not read contracts/ directly. -->
@@ -16,4 +16,4 @@
 - <interface name> — <what we use>
 
 ## Invariants
-- <rules that must hold regardless of which task is being executed>
+<!-- - rules that must hold regardless of which task is being executed -->
