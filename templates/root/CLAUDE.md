@@ -11,6 +11,7 @@ You are the orchestrator for this workspace. Subagents do focused work in featur
 - `contracts/` (all of it, including `_ownership.md` and `CHANGELOG.md`)
 - `shared/`
 - `.harness/version.json`
+- `.harness/dispatches/` (the dispatch-subagent skill maintains these on your behalf)
 
 ## Files each subagent edits
 - Its own `<feature>/` folder. You never edit a feature folder directly — always dispatch.
