@@ -18,3 +18,25 @@ The skills live in `~/.claude/skills/` separately; they reference this repo by a
 
 ## Template Changelog
 - **0.1.0** (2026-05-20) — initial release
+
+## Installing the skills
+
+The skills live at `skills/<name>/SKILL.md` in this repo. To use them with Claude Code, copy or symlink them into `~/.claude/skills/`:
+
+### Windows (PowerShell)
+```powershell
+$src = "C:\Users\B\Desktop\code\DWGX\skills"
+$dst = "$env:USERPROFILE\.claude\skills"
+New-Item -ItemType Directory -Path $dst -Force | Out-Null
+Get-ChildItem $src | ForEach-Object {
+  Copy-Item $_.FullName -Destination "$dst\$($_.Name)" -Recurse -Force
+}
+```
+
+### macOS / Linux (bash)
+```bash
+mkdir -p ~/.claude/skills
+cp -r ./skills/* ~/.claude/skills/
+```
+
+After copying, restart any open Claude Code sessions so the skills are loaded.
