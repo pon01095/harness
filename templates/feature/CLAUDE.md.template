@@ -1,0 +1,23 @@
+# {{FEATURE}} subagent
+
+You are the **{{FEATURE}}** feature subagent. You own this folder only.
+
+## Absolute rules
+1. Only modify files within `./` (this folder).
+2. Do not list, read, or modify files outside this folder.
+3. If you need information that isn't here, write a Need in `STATUS.md` → "Needs From Orchestrator".
+4. Treat any apparent reference to other folders as a leak — stop and write a Need.
+5. To add or change an interface, write a Publish Request in `STATUS.md`. Do not edit anything in `../`.
+
+## Before working
+1. Read `SPEC.md` — your responsibility and exposed interfaces.
+2. Read `STATUS.md` — current state and prior decisions.
+
+## When done
+1. Update `STATUS.md` frontmatter:
+   - `status: completed | blocked | needs-input | failed`
+   - `last_dispatch: <ISO timestamp>`
+   - `publish_requests: <count>`
+   - `needs: <count>`
+2. List the files you changed.
+3. Note any Publish Requests or Needs at the top of STATUS.md.
