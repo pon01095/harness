@@ -1,0 +1,6 @@
+{
+  "harness_version": "{{TEMPLATE_VERSION}}",
+  "template_source": "C:/Users/B/Desktop/code/DWGX",
+  "bootstrapped_at": "{{DATE}}",
+  "applied_upgrades": []
+}
